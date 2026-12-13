@@ -1,0 +1,28 @@
+@startuml
+!include _theme.iuml
+title Getting the ISE licenses from AMD
+
+actor "Operator" as op
+participant "AMD account /\nProduct Licensing" as amd
+participant "WSL\n~~/.Xilinx/" as wsl
+participant "ISE tools\n(FLEXnet)" as ise
+
+op -> amd : log in (same account as the ISE download)
+op -> amd : Create New Licenses
+amd --> op : no-charge ISE entries:\nISE WebPACK License\nISE Embedded Edition License
+group WebPACK (not enough for the LX150)
+  op -> amd : check WebPACK, Generate Node-Locked License
+  amd --> op : Xilinx.lic, HOSTID=ANY (no MAC needed)
+end
+group Embedded Edition (all devices)
+  op -> amd : check Embedded Edition\nHost ID type: Ethernet MAC = 020000123456
+  amd --> op : Xilinx.lic, permanent, HOSTID=020000123456
+end
+op -> wsl : copy both .lic files to ~~/.Xilinx/
+ise -> wsl : reads every .lic in ~~/.Xilinx
+ise --> op : Map / PAR / BitGen run for xc6slx150
+note over amd
+  Link used: AMD Adaptive Support question
+  "Get a free Vivado/ISE WebPACK license ..."
+end note
+@enduml

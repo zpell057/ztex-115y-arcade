@@ -1,0 +1,19 @@
+# ZTEX files are not redistributed here: download them (see arcade/lib/README.md)
+/arcade/lib/*
+!/arcade/lib/README.md
+
+# Built FX2 firmware contains ZTEX code: build it locally (./build.sh none)
+/arcade/video*/fw/*.ihx
+
+# Java classes are compiled by build.sh, or by play.sh on first run
+*.class
+
+# Generated while working
+arcade/video4/sim/out_*.txt
+arcade/video4/sim/*.log
+*.rec
+build.log
+docs/_shot*.png
+
+# Never publish ISE license files (tied to an account and a host ID)
+*.lic

@@ -1,0 +1,26 @@
+@startuml
+!include _theme.iuml
+title Getting the board from Windows into WSL (usbipd-win)
+
+actor "Operator" as op
+participant "Admin\nPowerShell" as ps
+participant "usbipd-win" as ud
+participant "WSL kernel\nvhci_hcd" as vh
+participant "udev" as udev
+participant "FX2 on the board" as fx
+
+op -> ps : usbipd list
+ps -> ud
+ud --> op : 1-5  221a:0100  Unknown device  (Not shared)
+op -> ps : usbipd bind --busid 1-5\n(admin, once per device)
+op -> ud : usbipd attach ~--wsl ~--busid 1-5 ~--auto-attach
+ud -> vh : attach\n(vhci_hcd loaded at boot\nby usbip-vhci.service)
+vh -> udev : new device node
+udev -> udev : 99-ztex.rules\nMODE="0666" for 221a and 04b4
+op -> fx : java FWLoader -c -ii
+fx --> op : productID 10.15.x.x, 4 FPGAs, unconfigured
+group Every firmware upload
+  fx -> fx : ReNumeration\n(disconnect, new identity)
+  ud -> vh : ~--auto-attach re-attaches automatically
+end
+@enduml

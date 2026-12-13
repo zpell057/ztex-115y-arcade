@@ -1,0 +1,23 @@
+@startuml
+!include _theme.iuml
+title Switching games = switching FPGAs (measured: first frame 61-66 ms later)
+
+actor "Operator" as op
+participant "Video4.java" as host
+participant "FX2\nvideofw4" as fx
+participant "FPGA old" as fo
+participant "FPGA new" as fn
+
+op -> host : Tab / F1-F4 / Alt+1-4
+host -> fx : selectFpga(n)  (vendor 0x51)
+fx -> fx : select_fpga(): IOE = 0x0f (deselect all)
+fx -> fx : PRE_FPGA_SELECT hook:\nFIFORESET EP2 (drop old bytes)
+fx -> fn : IOE |= 0x10 << n  (CS = 1)
+fo -> fo : CS = 0: pins tri-stated,\nwriter discards, Snake pauses
+host -> host : mute input 40 ms,\nclear queue, ESC[2J
+fn -> fn : wait 60 ms (sel_ok)
+fn -> fn : redraw: render whole frame,\nwriter syncs at frame start
+fn -> fx : frame bytes + PKTEND
+fx -> host : bulk IN
+host -> op : draw frame (tab bar shows the new game)
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+!include _theme.iuml
+title Scripted ISE build (build.sh -> xtclsh), four games in parallel
+
+start
+:javac the Java host
+(BEFORE sourcing settings64.sh:
+ISE's libstdc++ breaks the JVM);
+:set --
+source /opt/Xilinx/14.7/ISE_DS/settings64.sh
+(the script reads $1 otherwise);
+fork
+  :GAME=0 Snake;
+fork again
+  :GAME=1 Lights Out;
+fork again
+  :GAME=2 Tic-Tac-Toe;
+fork again
+  :GAME=3 Mastermind;
+end fork
+note right
+  Each job: fresh project in
+  ~~/ztex-build/<game> (ext4, not /mnt/d)
+end note
+:build.tcl: project new, xc6slx150 csg484 -2,
+"Generics, Parameters" GAME=n,
+"Unused IOB Pins" = Float,
+bitstream compression on;
+:XST synthesis;
+:NGDBuild (Translate);
+:MAP;
+:PAR;
+:TRCE timing check;
+:BitGen -> <game>.bit;
+:copy to bit/, write <game>.result;
+:all 4 games: 167 s in parallel
+(418 s one after another);
+stop
+@enduml

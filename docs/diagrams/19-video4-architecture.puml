@@ -1,0 +1,33 @@
+@startuml
+!include _theme.iuml
+title video4: one bitstream per FPGA, GAME generic picks the game
+
+package "video4_top (x4, one bitstream per FPGA, GAME = 0 to 3)" as top {
+  package "vid_core: same code in every bitstream" as core_pkg {
+    component "CS handling\nsel_ok 60 ms after select,\nredraw pulse" as cs
+    component "Key decoder\n+ 16-key FIFO" as keys
+    component "ms tick\nxorshift32" as tick
+    component "Emitter\nSEG / CHR / NUM / FLUSH" as em
+    component "FIFO writer\ndiscards until synced" as wr
+  }
+  package "vg_game: one of four" as game_pkg {
+    database "String ROM\n(header, tab bar,\nsegments)" as rom
+    component "Sequencer\nkeys, timer, UI state" as sq
+    component "Renderer\nreads core registers" as ren
+    component "game_<name>\n(core from arcade v1)" as core
+  }
+}
+cs --> sq : sel_ok, redraw
+keys --> sq : key_valid / key_code
+sq --> keys : key_rdy
+tick --> sq
+sq --> core : cmd
+core --> ren : rd_addr / rd_data
+sq --> ren : ren_go
+ren --> em : e_go, kind, addr, len, val
+em --> ren : e_done
+em --> rom : rom_addr
+rom --> em : rom_data
+em --> wr : bytes, flush
+wr --> cs : synced only when sel_ok
+@enduml

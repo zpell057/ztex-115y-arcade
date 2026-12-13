@@ -1,0 +1,34 @@
+@startuml
+!include _theme.iuml
+title Project timeline
+
+start
+partition "Day 1 afternoon: bring-up" {
+  :Power: Xbox 360 brick on CON2;
+  :usbipd-win -> WSL, vhci_hcd, udev rule;
+  :FWLoader sees the board: btcminer firmware;
+  :ucecho + intraffic on all 4 FPGAs (~23 MB/s);
+  :EEPROM backup, default firmware flashed;
+}
+partition "Day 1 evening: tools" {
+  :ISE 14.7 WebPACK installed -> no LX150;
+  :eth1 fixed-MAC trick, Embedded Edition license;
+  :ISE Embedded Edition, ucecho rebuilt and run;
+}
+partition "Night: first designs" {
+  :Arcade v1 (4 games, PC draws);
+  :FX2 hang -> Unused IOB Pins = Float;
+  :Parallel builds: 418 s -> 167 s;
+  :SDCC 4.0 installed, fast-config problem,
+  option A works;
+  :FPGA-rendered Snake;
+  :Stacked-copies glitch -> packet-loss fix;
+}
+partition "Day 2: video4" {
+  :Shared vid_core + 4 renderers;
+  :Firmware FIFO reset on select;
+  :Key FIFO, tests, stress runs;
+  :Repository organised, this report;
+}
+stop
+@enduml

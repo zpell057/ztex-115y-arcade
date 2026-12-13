@@ -1,0 +1,33 @@
+@startuml
+!include _theme.iuml
+title FPGA-rendered Snake: where every byte of the screen comes from
+left to right direction
+
+package "FPGA 0 (IFCLK 30 MHz)" {
+  component "Sequencer\nms timer, keys" as seq
+  component "game_snake\n(unchanged core)" as core
+  component "Renderer\nwalks the board" as ren
+  database "String ROM\nESC codes, box chars,\nblocks, text" as rom
+  component "FIFO writer\n<= 1 byte / 4 clocks,\nFLAGB, PKTEND" as wr
+}
+package "FX2 (videofw)" {
+  queue "EP2 AUTOIN\n512-byte packets" as ep2
+  component "vendor 0x61\nkey -> port C" as key
+}
+package "PC (Video.java)" {
+  component "Reader thread\n60 s bulk timeout" as rt
+  component "Frame assembler\n(up to ESC[J, newest only)" as fa
+  component "Terminal\nalternate screen" as term
+  component "Key reader" as kr
+}
+seq --> core : 't', w/a/s/d, 'N'
+core --> ren : registers
+rom --> ren
+ren --> wr : bytes
+wr --> ep2 : FD[7:0] + SLWR
+ep2 --> rt : bulk IN
+rt --> fa
+fa --> term : one write per frame
+kr --> key : toggle | key
+key --> seq : port C
+@enduml

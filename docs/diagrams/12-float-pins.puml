@@ -1,0 +1,26 @@
+@startuml
+!include _theme.iuml
+title Why unused FPGA pins must float on this board
+
+component "FX2\nports A/B/C/D/E,\nFLAGs, CTL" as fx2
+rectangle "FPGA 0\nunused IOBs" as f0
+rectangle "FPGA 1\nunused IOBs" as f1
+rectangle "FPGA 2\nunused IOBs" as f2
+rectangle "FPGA 3\nunused IOBs" as f3
+fx2 -- f0 : shared nets
+fx2 -- f1
+fx2 -- f2
+fx2 -- f3
+
+note bottom of fx2
+  ISE default (BitGen UnusedPin = Pulldown):
+  every pin a design does not use is pulled low,
+  in all four FPGAs. Many of those pins are wired
+  to the FX2. Result: the FX2 stopped answering
+  (even GET_DESCRIPTOR timed out) and needed a
+  power cycle.
+
+  Fix, as in all ZTEX .xise files:
+  "Unused IOB Pins" = Float (+ compression).
+end note
+@enduml

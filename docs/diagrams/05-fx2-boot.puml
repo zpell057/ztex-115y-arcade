@@ -1,0 +1,33 @@
+@startuml
+!include _theme.iuml
+title How the FX2 USB controller gets its firmware
+
+[*] --> BootROM : power on
+state "Boot ROM" as BootROM
+state "Run EEPROM firmware\n221a:0100" as Eeprom
+state "Bare FX2\n04b4:8613\n(recovery)" as Bare
+state "Firmware upload\nto RAM (~330 ms)" as Upload
+state "ReNumeration\n(USB disconnect +\nreconnect)" as Renum
+state "Run uploaded firmware\nucecho / videofw / ..." as Ram
+
+BootROM --> Eeprom : EEPROM starts with 0xC2\nand JP1 open
+BootROM --> Bare : JP1 closed or\nEEPROM empty
+Eeprom --> Upload : host uploads .ihx
+Bare --> Upload : host uploads .ihx
+Ram --> Upload : host uploads another .ihx
+Upload --> Renum
+Renum --> Ram
+Ram --> [*] : power off (RAM lost)
+Eeprom --> [*] : power off
+
+note right of Renum
+  The FPGAs keep their configuration
+  across a ReNumeration, but not
+  across a power cycle.
+end note
+note left of Eeprom
+  Found on the board: "btcminer for ZTEX
+  FPGA Modules". Replaced with the SDK
+  default firmware after a backup.
+end note
+@enduml

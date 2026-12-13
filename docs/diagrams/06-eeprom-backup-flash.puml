@@ -1,0 +1,35 @@
+@startuml
+!include _theme.iuml
+title Replacing the btcminer firmware without losing it
+
+start
+:EepromBackup.java (read-only)
+reads the 16 KB EEPROM and the
+256 B MAC EEPROM;
+:Read everything a second time;
+if (both reads identical?) then (yes)
+  :Check the image: first byte 0xC2
+  (FX2 boot image), contents mirror
+  above 16 KB -> 16 KB chip;
+  :Write SHA256SUMS + README with
+  restore steps;
+else (no)
+  :Stop: unreliable read;
+  stop
+endif
+:java -cp Default.jar Default -ue -v
+(same as prog-1.15y.sh): default firmware
+to EEPROM, SDK ConfigData to MAC EEPROM 0x00-0x7F;
+:Read back: "USB-FPGA Module 1.15y (default)";
+note right
+  FWLoader -ru only restarts the code
+  already in RAM. It does not boot
+  from EEPROM.
+end note
+:Real power cycle;
+:Boots the default firmware.
+Serial number unchanged,
+factory EUI-48 at 0xFA untouched,
+ucecho still works on all 4 FPGAs;
+stop
+@enduml

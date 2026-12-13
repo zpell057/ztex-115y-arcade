@@ -1,0 +1,25 @@
+@startuml
+!include _theme.iuml
+title One-time root setup inside WSL (tools/setup-root.sh + udev rule)
+left to right direction
+
+file "tools/setup-root.sh\n(run once with sudo)" as script
+file "/etc/udev/rules.d/99-ztex.rules" as rule
+
+rectangle "usbip-vhci.service\noneshot: modprobe vhci_hcd" as vsvc
+rectangle "xilinx-hostid.service\nip link add eth1\naddress 02:00:00:12:34:56\ntype dummy" as hsvc
+rectangle "/lib64/ld-lsb-x86-64.so.3\n-> ld-linux-x86-64.so.2" as lsb
+
+component "usbipd attach" as att
+component "ISE FLEXnet\nlicense check" as flex
+component "lmutil / lmhostid" as lm
+component "ZTEX Java tools\n(libusb)" as java
+
+script --> vsvc
+script --> hsvc
+script --> lsb
+vsvc --> att : vhci_hcd present at boot
+hsvc --> flex : stable host ID\n020000123456
+lsb --> lm : old LSB loader path
+rule --> java : device node 0666
+@enduml

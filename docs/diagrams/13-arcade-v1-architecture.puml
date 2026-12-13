@@ -1,0 +1,29 @@
+@startuml
+!include _theme.iuml
+title Arcade v1: game logic in the FPGAs, drawing on the PC
+
+package "PC: host/Arcade.java" {
+  component "Menu + key reading" as menu
+  component "Drawing\n(ANSI colours, boxes)" as draw
+  component "Self-test\n(independent Java models)" as test
+}
+package "FX2: stock ucecho firmware" {
+  component "EP4 OUT -> port C\nport B -> EP2 IN\n(one byte back per byte sent)" as uc
+}
+package "FPGA n: arcade_top (GAME = n)" {
+  component "Command detector\n0x00 arm, 0x01-0x7F cmd" as det
+  component "Register read\n0x80+n -> port B" as rd
+  component "Sequence counter\n(reg 0)" as seq
+  component "xorshift32 RNG" as rng
+  component "game_snake / game_lights /\ngame_ttt / game_mastermind" as core
+}
+menu --> uc : bulk OUT
+uc --> det : port C
+det --> core : cmd_valid, cmd
+core --> seq : done
+rng --> core
+core --> rd : rd_addr / rd_data
+rd --> uc : port B
+uc --> draw : bulk IN (state bytes)
+test --> uc
+@enduml

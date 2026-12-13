@@ -1,0 +1,27 @@
+@startuml
+!include _theme.iuml
+title The "stacked copies" glitch: a lost first packet
+
+participant "Video.java\n(old main loop)" as host
+participant "libusb 0.1 / vhci_hcd /\nusbipd (somewhere)" as stack
+participant "FX2 EP2" as fx
+
+loop between frames, dozens of times per second
+  host -> stack : bulk_read(timeout 2-20 ms)
+  stack --> host : timeout -> read cancelled\n(dmesg: "vhci_hcd: unlink")
+end
+fx -> stack : packet 1 of next frame (starts with ESC[H)
+host -> stack : read cancelled at the same moment
+stack -[#c5101c]x host : packet 1 lost
+fx -> stack : packets 2..4
+stack --> host : frame without ESC[H
+host -> host : drawn below the previous frame\n= 2-3 stacked copies until the next frame
+note over host, fx
+  Found with a recording of a real play session (play.sh -rec): frame 445 of 448 was missing
+  exactly its first 512 bytes. Which layer dropped it was not proven.
+end note
+== Fix ==
+host -> stack : reader thread: bulk_read(timeout 60 s), never cancelled
+host -> host : frames that do not start with ESC[H are dropped
+note right of host : 2 x 120 s stress: 1944 + 1815 frames, 0 damaged
+@enduml

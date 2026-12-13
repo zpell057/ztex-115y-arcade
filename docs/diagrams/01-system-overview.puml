@@ -1,0 +1,44 @@
+@startuml
+!include _theme.iuml
+title System overview: from the Windows PC to the four FPGAs
+left to right direction
+
+node "Windows PC" as pc {
+  component "usbipd-win 4.3.0" as usbipd
+  node "WSL2: Ubuntu 22.04" as wsl {
+    component "vhci_hcd\nUSB/IP client driver" as vhci
+    component "libusb 0.1 + ZTEX Java API\n(UCEcho.jar)" as libusb
+    component "Host programs\nFWLoader, Arcade,\nVideo, Video4" as host
+    component "Terminal\n(ANSI / UTF-8)" as term
+    component "ISE 14.7 Embedded Edition\n/opt/Xilinx" as ise
+    component "SDCC 4.0 + ZTEX bmp" as sdcc
+  }
+}
+
+node "ZTEX USB-FPGA Module 1.15y" as board {
+  component "Cypress EZ-USB FX2LP\n8051 + USB 2.0 HS" as fx2
+  database "EEPROM 16 KB\nboot firmware" as eep
+  database "MAC EEPROM 256 B\nconfig + EUI-48" as mac
+  component "FPGA 0\nXC6SLX150" as f0
+  component "FPGA 1\nXC6SLX150" as f1
+  component "FPGA 2\nXC6SLX150" as f2
+  component "FPGA 3\nXC6SLX150" as f3
+}
+
+rectangle "Xbox 360 PSU\n12 V" as psu
+
+host --> libusb
+libusb --> vhci
+vhci --> usbipd : USB/IP\n(virtual network)
+usbipd --> fx2 : USB 2.0\nMini-B
+fx2 --> eep : I2C
+fx2 --> mac : I2C
+fx2 --> f0 : shared bus,\nCS per FPGA
+fx2 --> f1
+fx2 --> f2
+fx2 --> f3
+psu --> board : 12 V into CON2
+ise ..> host : .bit
+sdcc ..> host : .ihx
+host --> term
+@enduml

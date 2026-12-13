@@ -1,0 +1,27 @@
+@startuml
+!include _theme.iuml
+title Emitter (vid_core): the renderers' only way to output bytes
+
+[*] --> E_IDLE
+E_IDLE --> E_SEG : e_go, K_SEG
+E_IDLE --> E_CHR : e_go, K_CHR
+E_IDLE --> E_NUM : e_go, K_NUM
+E_IDLE --> E_FLUSH : e_go, K_FLUSH
+E_SEG --> E_SEG : ROM(ptr) -> writer,\nptr + 1
+E_SEG --> E_IDLE : ptr = end / e_done
+E_NUM --> E_NUM : v >= 100: v - 100, hundreds + 1
+E_NUM --> E_NUM_T
+E_NUM_T --> E_NUM_T : v >= 10: v - 10, tens + 1
+E_NUM_T --> E_NUM_E
+E_NUM_E --> E_CHR : next digit\n(leading zeros skipped)
+E_CHR --> E_CHR_W
+E_CHR_W --> E_NUM_E : acked, inside a number
+E_CHR_W --> E_IDLE : acked / e_done
+E_NUM_E --> E_IDLE : 3 digits done / e_done
+E_FLUSH --> E_IDLE : fl_ack / e_done,\nend of frame
+note right of E_IDLE
+  The renderers call it like a subroutine:
+  set kind/addr/len/val, e_go, go to R_WAIT,
+  continue at "ret" when e_done arrives.
+end note
+@enduml

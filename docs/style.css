@@ -1,0 +1,123 @@
+/* Terminal look: Consolas on near-black, terminal green text,
+   white title, orange headings, blue-bordered dark-red tables. */
+body{
+	font-family:"consolas","DejaVu Sans Mono",monospace;
+	background-color:#0c0c0c;
+	margin:3px;
+	color:#16c60c;
+}
+main{
+	max-width:1250px;
+	margin-left:auto;
+	margin-right:auto;
+	padding:0 12px;
+}
+img{
+	display:block;
+	margin-left:auto;
+	margin-right:auto;
+	max-width:100%;
+	height:auto;
+}
+h1{
+	color:white;
+	margin-top:1px;
+	font-size:3.4pc;
+	margin-bottom:0.3pc;
+}
+h2{
+	color:#e95420;
+	margin-top:3pc;
+	border-bottom:2px solid #0037da;
+	padding-bottom:0.2pc;
+}
+h3{
+	color:#e95623;
+	clear:both;
+	text-align:center;
+	font-size:1.5pc;
+	text-decoration:underline;
+	margin-top:2pc;
+}
+h4{
+	color:#ffffff;
+	font-size:1.1pc;
+	margin-bottom:0.3pc;
+}
+p, li{
+	font-size:1.1pc;
+	line-height:135%;
+}
+a{ color:#3a96dd; }
+a:visited{ color:#b148c6; }
+a:hover{ color:#ffffff; background-color:#c5101c; }
+code{
+	color:#f9f1a5;
+}
+pre{
+	background-color:#161616;
+	border:0.15pc solid #0037da;
+	color:#d8d8d8;
+	padding:0.7pc;
+	overflow-x:auto;
+	font-size:0.95pc;
+	line-height:125%;
+}
+pre.term{
+	background-color:#0c0c0c;
+	border:0.2pc solid #16c60c;
+	color:#cccccc;
+	font-size:0.85pc;
+	line-height:118%;
+	width:fit-content;
+	max-width:100%;
+	margin-left:auto;
+	margin-right:auto;
+}
+table{
+	margin-left:auto;
+	margin-right:auto;
+	width:99.8%;
+	border-collapse:collapse;
+	margin-bottom:1pc;
+}
+th, td{
+	border:0.2pc solid #0037da;
+	background-color:#330d0d;
+	padding:0.35pc 0.5pc;
+	vertical-align:top;
+	font-size:1pc;
+	line-height:130%;
+}
+th{ color:#ffffff; }
+table.menu td, table.menu th{ text-align:center; }
+table.menu td:hover, table.menu th:hover{ background-color:#c5101c; }
+table.menu a{ color:#16c60c; text-decoration:none; display:block; }
+table.menu a:hover{ background-color:transparent; color:#ffffff; }
+.disclosure{
+	border:0.25pc solid #e95420;
+	background-color:#1a0a05;
+	padding:0.2pc 1pc;
+}
+.caption{
+	text-align:center;
+	color:#d8d8d8;
+	font-size:0.95pc;
+	margin-top:0.3pc;
+}
+.subtitle{
+	color:#16c60c;
+	font-size:1.3pc;
+	margin-top:0;
+}
+figure{ margin:1.5pc 0; }
+.coupleContainer::after{ content:""; display:table; clear:both; }
+@media only screen and (min-width: 900px){
+	.coupleContainer > *{ width:49%; }
+	.leftContainer{ float:left; }
+	.rightContainer{ float:right; }
+}
+@media only screen and (max-width: 699px){
+	h1{ font-size:2.2pc; }
+	pre.term{ font-size:0.6pc; }
+}

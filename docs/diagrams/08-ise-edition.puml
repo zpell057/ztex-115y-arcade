@@ -1,0 +1,30 @@
+@startuml
+!include _theme.iuml
+title Choosing the ISE version and edition for the XC6SLX150
+
+start
+:Spartan-6 target;
+if (Vivado?) then (no Spartan-6 support)
+  :ISE 14.7 (last ISE release);
+endif
+if (Which installer?) then (Windows 10/11)
+  :"ISE 14.7 Windows 10" = VirtualBox VM;
+  detach
+else (Linux)
+  :Full Installer for Linux (TAR/GZIP)
+  Xilinx_ISE_DS_Lin_14.7_1015_1.tar, ~6.5 GB
+  -> native install inside WSL, GUI via WSLg;
+endif
+if (Edition?) then (WebPACK)
+  :Spartan-6 only up to XC6SLX100:
+  no XC6SLX150;
+  detach
+else (Embedded Edition)
+  :No-charge license
+  (node-locked to a MAC, permanent);
+endif
+:partgen -arch spartan6 lists xc6slx150;
+:ucecho builds for xc6slx150-csg484 in ~82 s
+and runs on all four FPGAs;
+stop
+@enduml

@@ -1,0 +1,35 @@
+@startuml
+!include _theme.iuml
+title Inside the Cypress EZ-USB FX2LP (as used on the 1.15y)
+left to right direction
+
+node "CY7C68013A" as fx2 {
+  component "8051 core\n48 MHz, 4 clocks/instr" as cpu
+  database "16 KB RAM\ncode + data, no flash" as ram
+  component "Boot ROM\n(EEPROM / USB load)" as rom
+  component "USB 2.0 HS SIE\n480 Mbit/s" as sie
+  database "4 KB endpoint buffers" as epb
+  component "Slave FIFO / GPIF\n(no CPU in the data path)" as fifo
+  component "Port C (IOC)" as pcp
+  component "Port E (IOE)\nbits 4-7 = FPGA select" as pe
+  component "PA7" as pa7
+}
+rectangle "4x XC6SLX150" as fpga
+rectangle "EEPROM" as eep
+rectangle "USB host" as host
+
+host --> sie
+sie --> epb
+epb <--> fifo
+fifo <--> fpga : FD[7:0] (port B), SLWR, PKTEND,\nFLAGB, IFCLK 30 MHz
+pcp --> fpga : keys / ucecho data
+pe --> fpga : CS
+pa7 --> fpga : reset (videofw)
+rom --> eep : I2C
+cpu --> ram
+note bottom of cpu
+  ucecho: the 8051 copies every byte by hand.
+  intraffic / videofw: the 8051 only configures
+  the FIFO, then idles in while(1) {}.
+end note
+@enduml

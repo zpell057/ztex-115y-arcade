@@ -1,0 +1,129 @@
+' Shared look for all diagrams: same terminal-style palette as the report.
+skinparam backgroundColor #0c0c0c
+skinparam defaultFontName "DejaVu Sans Mono"
+skinparam defaultFontColor #16c60c
+skinparam defaultFontSize 13
+skinparam dpi 110
+skinparam shadowing false
+skinparam roundCorner 0
+skinparam ArrowColor #e95420
+skinparam ArrowFontColor #d8d8d8
+skinparam ArrowFontSize 12
+skinparam ArrowThickness 1.4
+skinparam TitleFontColor #ffffff
+skinparam TitleFontSize 18
+skinparam NoteBackgroundColor #161616
+skinparam NoteBorderColor #e95420
+skinparam NoteFontColor #d8d8d8
+skinparam LegendBackgroundColor #161616
+skinparam LegendBorderColor #0037da
+skinparam LegendFontColor #d8d8d8
+skinparam rectangle {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+  StereotypeFontColor #e95420
+}
+skinparam component {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+  StereotypeFontColor #e95420
+}
+skinparam node {
+  BackgroundColor #0c0c0c
+  BorderColor #16c60c
+  FontColor #e95420
+}
+skinparam package {
+  BackgroundColor #0c0c0c
+  BorderColor #16c60c
+  FontColor #e95420
+}
+skinparam frame {
+  BackgroundColor #0c0c0c
+  BorderColor #16c60c
+  FontColor #e95420
+}
+skinparam database {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+}
+skinparam artifact {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+}
+skinparam file {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+}
+skinparam queue {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+}
+skinparam actor {
+  BackgroundColor #330d0d
+  BorderColor #16c60c
+  FontColor #ffffff
+}
+skinparam interface {
+  BackgroundColor #330d0d
+  BorderColor #16c60c
+}
+skinparam sequence {
+  LifeLineBorderColor #0037da
+  LifeLineBackgroundColor #330d0d
+  ParticipantBackgroundColor #330d0d
+  ParticipantBorderColor #0037da
+  ParticipantFontColor #ffffff
+  ActorBackgroundColor #330d0d
+  ActorBorderColor #16c60c
+  ActorFontColor #ffffff
+  BoxBackgroundColor #141414
+  BoxBorderColor #16c60c
+  BoxFontColor #e95420
+  GroupBackgroundColor #330d0d
+  GroupBorderColor #e95420
+  GroupFontColor #ffffff
+  GroupHeaderFontColor #ffffff
+  DividerBackgroundColor #330d0d
+  DividerBorderColor #e95420
+  DividerFontColor #ffffff
+  ReferenceBackgroundColor #330d0d
+  ReferenceBorderColor #0037da
+  DelayFontColor #d8d8d8
+  MessageAlign left
+}
+skinparam activity {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+  DiamondBackgroundColor #0c0c0c
+  DiamondBorderColor #e95420
+  DiamondFontColor #16c60c
+  StartColor #16c60c
+  EndColor #e95420
+  BarColor #16c60c
+}
+skinparam partition {
+  BackgroundColor #0c0c0c
+  BorderColor #16c60c
+  FontColor #e95420
+}
+skinparam swimlane {
+  BorderColor #16c60c
+  TitleFontColor #e95420
+}
+skinparam state {
+  BackgroundColor #330d0d
+  BorderColor #0037da
+  FontColor #ffffff
+  AttributeFontColor #16c60c
+  StartColor #16c60c
+  EndColor #e95420
+  ArrowColor #e95420
+}

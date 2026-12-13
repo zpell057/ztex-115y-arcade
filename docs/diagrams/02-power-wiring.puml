@@ -1,0 +1,37 @@
+@startuml
+!include _theme.iuml
+title Powering the board from an Xbox 360 "fat" power brick
+left to right direction
+
+rectangle "Xbox 360 PSU, DC plug\n(usual wire colours)" as psu {
+  rectangle "Yellow\n+12 V" as y
+  rectangle "Black\nGND" as b
+  rectangle "Red\n+5 V standby" as r
+  rectangle "Blue\nenable" as bl
+}
+rectangle "Wire link\n(or a switch;\nsome use ~1 kOhm)" as link
+rectangle "Inline fuse\n~5 A\n(recommended)" as fuse
+rectangle "ZTEX CON2 screw terminal" as con2 {
+  rectangle "-\nGND" as g1
+  rectangle "+\n4.5 to 16 V" as p
+  rectangle "-\nGND" as g2
+}
+bl -- link
+link -- r
+y --> fuse
+fuse --> p
+b --> g1
+b --> g2
+note bottom of psu
+  Blue tied to red turns the brick on:
+  LED orange -> green, 12 V appears.
+  Check colours and ~12 V with a meter
+  before connecting the board.
+end note
+note bottom of con2
+  Use CON2 or the barrel jack (CON3,
+  5.5/2.1 mm, centre +), never both.
+  No reverse-polarity protection is
+  documented: check polarity first.
+end note
+@enduml

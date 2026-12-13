@@ -1,0 +1,24 @@
+@startuml
+!include _theme.iuml
+title A key press, from keyboard to game (video4)
+
+actor "Operator" as op
+participant "Video4.java" as host
+participant "FX2" as fx
+participant "vid_core\n(all 4 FPGAs)" as core
+participant "vg_<game>" as game
+
+op -> host : key (arrows -> w/a/s/d,\nEnter -> 13, Backspace -> 127)
+host -> fx : vendor 0x61, wValue = toggle | key
+fx -> core : IOC = wValue (port C reaches all FPGAs)
+core -> core : 2-FF sync, stable for 4 clocks,\nbit 7 changed?
+alt this FPGA has sel_ok
+  core -> core : push into 16-key FIFO
+else not selected
+  core -> core : only track the toggle bit
+end
+game -> core : key_rdy (sequencer idle)
+core -> game : key_valid + key_code\n(then 3-cycle hold)
+game -> game : command to the game core / UI update
+game -> game : render a new frame
+@enduml

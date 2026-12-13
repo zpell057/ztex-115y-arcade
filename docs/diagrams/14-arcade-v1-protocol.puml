@@ -1,0 +1,26 @@
+@startuml
+!include _theme.iuml
+title Arcade v1: one Snake tick over the ucecho byte echo
+
+participant "Arcade.java" as host
+participant "FX2 (ucecho)" as fx
+participant "FPGA 0\narcade_top" as f
+
+host -> fx : bulk OUT 69 bytes:\n00 | 't' x16 | 80 81 ... B3
+loop for every byte
+  fx -> f : IOC = byte (port C)
+  f --> fx : IOB = register (port B)
+end
+note right of f
+  00 -> 't' (stable) fires the command once.
+  The 16 repeats give the game time to finish.
+  0x80+n puts register n on port B.
+end note
+fx --> host : bulk IN 69 bytes
+host -> host : bytes 17..68 = registers 0..51:\nseq, id, size, head, food, length,\nstatus, direction, 36-byte occupancy bitmap
+alt seq == last + 1
+  host -> host : draw the frame
+else command lost
+  host -> fx : re-read state / retry (up to 4x)
+end
+@enduml

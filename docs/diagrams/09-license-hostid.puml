@@ -1,0 +1,40 @@
+@startuml
+!include _theme.iuml
+title The MAC address trick for a node-locked ISE license in WSL
+
+start
+partition "Problem" {
+  :FLEXnet in ISE (libSecurity_FNP.so)
+  only looks at eth0 and eth1 for host IDs;
+  :WSL's eth0 MAC is not stable:
+  00:15:5d:aa:aa:aa -> 00:15:5d:bb:bb:bb
+  after one wsl --shutdown;
+}
+partition "Fix" {
+  :ip link add eth1 address 02:00:00:12:34:56 type dummy
+  (MAC given at creation: addr_assign_type = 3);
+  :systemd unit xilinx-hostid.service
+  recreates eth1 at every boot;
+}
+partition "Verify BEFORE spending the license seat" {
+  :lmutil lmhostid -> "... 020000123456";
+  :wsl --shutdown, start again;
+  if (still 020000123456?) then (yes)
+    :Generate the Embedded Edition license
+    Host ID type: Ethernet MAC
+    Host ID: 020000123456;
+  else (no)
+    :Fix first;
+    stop
+  endif
+}
+:<U+007E>/.Xilinx/Xilinx-EE.lic;
+:lmdiag: "This is the correct node
+for this node-locked license";
+stop
+note right
+  02:... is a locally administered
+  address, so it cannot clash with
+  a real network card.
+end note
+@enduml

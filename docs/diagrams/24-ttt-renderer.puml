@@ -1,0 +1,25 @@
+@startuml
+!include _theme.iuml
+title Tic-Tac-Toe renderer (vg_ttt): a walk over the registers
+
+[*] --> R_IDLE
+R_IDLE --> R_SNAP : ren_go
+R_SNAP --> R_SNAP : copy registers 2..16\n(cells, status, last, scores, illegal)
+R_SNAP --> R_SCORES : seg(header)
+R_SCORES : num(your wins) " : " num(FPGA wins)\n" (draws " num(draws) ")"
+R_SCORES --> R_ROW
+R_ROW --> R_CELL : seg(indent)
+R_CELL --> R_CSEP : seg(" X ") or seg(" O ")\n(underlined if last FPGA move)
+R_CELL --> R_CSEP : empty: dim digit 1-9
+R_CSEP --> R_CELL : seg("┃"), next column
+R_CSEP --> R_ROW : seg("━━━╋━━━╋━━━"), next row
+R_CSEP --> R_MSG : after cell 9
+R_MSG : win / lose / draw / "That square is taken." /\n"The FPGA played k. Your move." / "Your move."
+R_MSG --> R_TAIL
+R_TAIL --> R_FLUSH : seg(hints + footer + ESC[J)
+R_FLUSH --> R_IDLE : flush (PKTEND), ren_done
+note right of R_CELL
+  Every seg/num/chr goes through R_WAIT
+  until the emitter reports e_done.
+end note
+@enduml

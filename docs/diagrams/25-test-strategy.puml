@@ -1,0 +1,42 @@
+@startuml
+!include _theme.iuml
+title How video4 was tested (each stage caught different problems)
+
+start
+partition "1. ISim simulation (sim/sim.sh)" {
+  :testbench models the FX2 FIFO,
+  drives keys and CS from a script,
+  MS_CYCLES = 300 (100x faster ms);
+  :frames.py splits the byte dump
+  into frames, checks UTF-8 and ESC[H,
+  shows text and colours;
+  note right
+    Found: the ESC name clash, the effect of
+    a deselect in mid-frame, burst typing
+  end note
+}
+partition "2. Hardware self-test (play.sh -test)" {
+  :38 checks against Java models:
+  60 random Lights Out moves, 40-key burst,
+  TTT AI, illegal moves and scores,
+  Mastermind scoring of 10 rows,
+  Snake timer, pause and wall,
+  state kept across switches,
+  60 random switches;
+  note right
+    Found: 4 bugs in the test code itself
+  end note
+}
+partition "3. Stress (play.sh -stress 120 -rec)" {
+  :~380 switches and ~9500 random keys
+  per 120 s run, every frame checked;
+  :../video/replay.py structural check;
+}
+partition "4. Interactive path (pseudo-terminal)" {
+  :real play.sh driven by key sequences:
+  Tab, Shift-Tab, F1-F4 in 3 encodings,
+  Alt+2, arrows, Backspace, q;
+}
+:all passed; then played by hand;
+stop
+@enduml

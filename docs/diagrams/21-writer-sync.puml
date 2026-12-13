@@ -1,0 +1,18 @@
+@startuml
+!include _theme.iuml
+title FIFO writer (vid_core): never stall, never send half a frame
+
+[*] --> Unsynced
+state Unsynced : acks every byte and flush at once\n(bytes are thrown away)\npkt_cnt = 0
+state Synced {
+  state "Wait gap\n(3 IFCLKs)" as Gap
+  state "Ready" as Ready
+  Ready --> Gap : wr_req and FLAGB = 1\n/ SLWR low, pkt_cnt + 1
+  Ready --> Gap : fl_req\n/ PKTEND low if pkt_cnt /= 0
+  Gap --> Ready
+  Ready --> Ready : wr_req and FLAGB = 0\n(FX2 FIFO full: wait)
+}
+Unsynced --> Synced : first job of a new frame\nand sel_ok = 1
+Synced --> Unsynced : CS low or sel_ok low
+Synced --> Unsynced : reset
+@enduml

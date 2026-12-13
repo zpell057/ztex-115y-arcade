@@ -1,0 +1,33 @@
+@startuml
+!include _theme.iuml
+title The SDCC 4.0 problem and the workaround ("option A")
+
+participant "Host program" as host
+participant "FX2" as fx
+participant "FPGAs 0-3" as f
+
+group Problem: our firmware built with SDCC 4.0
+  host -> fx : upload our .ihx
+  host -> fx : configure FPGA (high-speed path)
+  fx --> host : high-speed config fails
+  host -> fx : fallback: config over EP0
+  note right : ~20 s per FPGA\n(ZTEX's 2017 .ihx: ~90 ms)
+end
+group Workaround used everywhere afterwards
+  host -> fx : upload ZTEX's shipped ucecho.ihx
+  fx -> fx : ReNumeration
+  loop FPGA 0..3
+    host -> fx : selectFpga(n), configureFpga(bit/<game>.bit)
+    fx -> f : high-speed configuration (~100-170 ms)
+  end
+  host -> fx : upload our videofw4.ihx (SDCC 4.0)
+  fx -> fx : ReNumeration
+  note over f : the FPGAs keep their configuration
+  host -> fx : vendor 0x60: set up the FIFO, reset pulse on PA7
+end
+note over host
+  Gotcha: ZTEX's example hosts (UCEcho, InTraffic) set
+  force=true after a firmware upload and always
+  reconfigure. Our hosts never reconfigure after the switch.
+end note
+@enduml
